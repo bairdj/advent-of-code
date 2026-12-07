@@ -11,18 +11,17 @@ let frequencies data =
 let ordered_freqs freqs =
   IntMap.to_list freqs |> List.sort (fun (_, a) (_, b) -> Int.compare b a)
 
+let answer freqs =
+  freqs |> List.take 3 |> List.map fst |> List.fold_left ( * ) 1
+
 let main () =
   let ordered =
     frequencies (parse_input "inputs/day_01.txt") |> ordered_freqs
   in
 
-  let part_1 =
-    ordered |> List.take 3 |> List.fold_left (fun acc (k, _) -> acc * k) 1
-  in
+  let part_1 = answer ordered in
 
-  let part_2 =
-    ordered |> List.rev |> List.take 3 |> List.map fst |> List.fold_left ( * ) 1
-  in
+  let part_2 = ordered |> List.rev |> answer in
 
   Printf.printf "Part 1: %d\n" part_1;
   Printf.printf "Part 2: %d\n" part_2
