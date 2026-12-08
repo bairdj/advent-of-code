@@ -1,10 +1,6 @@
 type waypoint = Red | Orange | Yellow | Green | Blue | Violet
 
 exception Invalid_waypoint of char
-exception Unreachable_waypoint of waypoint
-
-let world =
-  Seq.cycle (Array.to_seq [| Red; Orange; Yellow; Green; Blue; Violet |])
 
 let parse_waypoint = function
   | 'r' -> Red
@@ -42,9 +38,32 @@ let rec move acc program cur =
   match program with
   | [] -> acc
   | next :: rest ->
-    let advanced = delta cur next in
-    move (acc + advanced) rest next
+      let advanced = delta cur next in
+      move (acc + advanced) rest next
 
+(** Remove only one element matching x **)
+let rec remove_one x = function
+  | [] -> []
+  | hd :: tl when hd = x -> tl
+  | hd :: tl -> hd :: remove_one x tl
+
+(** Get the maximal move from the current waypoint given the destinations
+    remaining in program. Order by delta in descending order, then return the
+    move and deduct that waypoint from the program **)
+let max_move program cur =
+  let max =
+    program
+    |> List.sort_uniq (fun a b -> Int.compare (delta cur b) (delta cur a))
+    |> List.hd
+  in
+  (max, delta cur max, remove_one max program)
+
+let rec solve_part_2 acc program cur =
+  match program with
+  | [] -> acc
+  | p ->
+      let new_pos, advance, remainder = max_move program cur in
+      solve_part_2 (acc + advance) remainder new_pos
 
 let main () =
   let program =
@@ -52,6 +71,8 @@ let main () =
     |> String.trim |> parse_program
   in
   let part_1 = move 0 program Red in
-  Printf.printf "Part 1: %d" part_1
+  Printf.printf "Part 1: %d\n" part_1;
+  let part_2 = solve_part_2 0 program Red in
+  Printf.printf "Part 2: %d" part_2
 
 let () = main ()
